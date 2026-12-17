@@ -1,0 +1,20 @@
+name: Tests
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+jobs:
+    test:
+        name: Python ${{ matrix.python }}
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                python: ['3.9', '3.10', '3.11', '3.12', '3.13']
+        steps:
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v5
+            - run: uv run --python ${{ matrix.python }} --with-editable . --with pytest --with pytest-asyncio pytest -q
+            - run: uv build

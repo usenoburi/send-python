@@ -1,0 +1,23 @@
+name: Publish
+
+# Publishes to PyPI when a vX.Y.Z tag is pushed. PyPI recognises this workflow as a trusted
+# publisher (OIDC), so no token is stored.
+on:
+    push:
+        tags: ['v*']
+
+jobs:
+    publish:
+        name: Publish to PyPI
+        runs-on: ubuntu-latest
+        environment: pypi
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - uses: actions/checkout@v4
+            - uses: astral-sh/setup-uv@v5
+            - name: Tag matches pyproject.toml
+              run: test "v$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)" = "${GITHUB_REF_NAME}"
+            - run: uv build
+            - uses: pypa/gh-action-pypi-publish@release/v1
